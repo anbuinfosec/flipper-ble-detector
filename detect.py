@@ -15,6 +15,7 @@ import logging
 import argparse
 from datetime import datetime, timezone
 import platform
+import os
 
 from bleak import BleakScanner
 from bleak.exc import BleakError
@@ -545,6 +546,20 @@ class FlipperDetector:
         except Exception:
             pass
     
+    def _notify_termux(self, message: str):
+        """Show a Termux notification using termux-notification."""
+        try:
+            subprocess.run([
+                "termux-notification",
+                "--title", "🚨 Flipper Detector",
+                "--content", message,
+                "--priority", "high",
+                "--sound",
+                "--vibrate", "200,100,200"
+            ], check=False, capture_output=True)
+        except Exception:
+            pass
+    
     def _notify_windows(self, message: str):
         """Show a Windows notification using PowerShell."""
         try:
@@ -578,7 +593,12 @@ $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
         """Cross-platform notification with sound."""
         os_name = platform.system()
         
-        if os_name == "Darwin":  # macOS
+        # Check if running in Termux (Android)
+        is_termux = os.path.exists('/data/data/com.termux')
+        
+        if is_termux:
+            self._notify_termux(message)
+        elif os_name == "Darwin":  # macOS
             self._notify_mac(message)
         elif os_name == "Linux":
             self._notify_linux(message)
@@ -592,8 +612,16 @@ $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
         """Play alert sound cross-platform."""
         os_name = platform.system()
         
+        # Check if running in Termux (Android)
+        is_termux = os.path.exists('/data/data/com.termux')
+        
         try:
-            if os_name == "Darwin":  # macOS
+            if is_termux:
+                # Termux: Play notification sound and vibrate
+                subprocess.run(["termux-vibrate", "-d", "500"], check=False, capture_output=True)
+                # Try to play a beep sound
+                subprocess.run(["termux-toast", "🚨 BLE Spam Detected!"], check=False, capture_output=True)
+            elif os_name == "Darwin":  # macOS
                 subprocess.run(["afplay", "/System/Library/Sounds/Glass.aiff"], check=False, capture_output=True)
             elif os_name == "Linux":
                 # Try different Linux sound players

@@ -136,7 +136,17 @@ sudo apt install libnotify-bin pulseaudio
 
 **Termux (Android):**
 ```bash
-pkg install python libnotify pulseaudio
+# Install Python and required packages
+pkg install python
+
+# Install Termux API for notifications and vibration
+pkg install termux-api
+
+# Install the detector
+pip install bleak
+
+# Note: Termux needs location permission for Bluetooth scanning
+# Go to: Settings → Apps → Termux → Permissions → Location (Allow)
 ```
 
 ---
@@ -261,12 +271,24 @@ python3 detect.py --scan-seconds 60 --notify --sound --honeypot --log detections
 - Notifications use `osascript` with sound (built-in)
 - Alert sound: Glass.aiff
 
-### Linux / Termux
+### Linux
 - May require `sudo` or membership in `bluetooth` group
 - Check Bluetooth service: `systemctl status bluetooth`
 - Notifications use `notify-send` (install: `sudo apt install libnotify-bin`)
 - Sounds use `paplay`, `aplay`, or `canberra-gtk-play`
-- For Termux: `pkg install libnotify pulseaudio`
+
+### Termux (Android)
+- **Requirements**: 
+  - Install Termux API: `pkg install termux-api`
+  - Install Termux:API app from F-Droid or Google Play
+  - Grant Location permission: Settings → Apps → Termux → Permissions → Location (Allow)
+- **Notifications**: Uses `termux-notification` with vibration and sound
+- **Features**:
+  - High-priority notifications with 🚨 emoji
+  - Vibration pattern: 200ms-100ms-200ms
+  - Toast messages for quick alerts
+  - Vibrate on detection: `termux-vibrate`
+- **BLE Scanning**: Requires location permission (Android requirement for BLE)
 
 ### Windows
 - Requires Windows 10/11 with BLE support
