@@ -134,20 +134,34 @@ sudo usermod -a -G bluetooth $USER
 sudo apt install libnotify-bin pulseaudio
 ```
 
-**Termux (Android):**
+### Termux (Android)
+
+> ⚠️ **Important**: Standard Termux **cannot** perform BLE scanning due to Android security restrictions. BLE requires system-level access that Termux doesn't have without root.
+
+**Options for Android:**
+1. **Rooted Device + Kali NetHunter**: Full BLE access with root
+2. **Use Desktop/Laptop**: Run this tool on macOS, Linux, or Windows
+3. **nRF Connect App**: View BLE advertisements (limited analysis)
+
+**If you have root access (Kali NetHunter):**
 ```bash
 # Install Python and required packages
 pkg install python
 
-# Install Termux API for notifications and vibration
+# Install Termux API for notifications
 pkg install termux-api
 
 # Install the detector
 pip install bleak
 
-# Note: Termux needs location permission for Bluetooth scanning
-# Go to: Settings → Apps → Termux → Permissions → Location (Allow)
+# Note: Requires root and proper BlueZ setup
 ```
+
+**Why Termux Doesn't Work:**
+- Android restricts BLE access to system apps
+- Termux runs as a regular app (no system permissions)
+- BlueZ requires D-Bus system bus (not available in Termux)
+- Root + Kali NetHunter provides the necessary access
 
 ---
 
@@ -277,18 +291,39 @@ python3 detect.py --scan-seconds 60 --notify --sound --honeypot --log detections
 - Notifications use `notify-send` (install: `sudo apt install libnotify-bin`)
 - Sounds use `paplay`, `aplay`, or `canberra-gtk-play`
 
-### Termux (Android)
-- **Requirements**: 
-  - Install Termux API: `pkg install termux-api`
-  - Install Termux:API app from F-Droid or Google Play
-  - Grant Location permission: Settings → Apps → Termux → Permissions → Location (Allow)
-- **Notifications**: Uses `termux-notification` with vibration and sound
-- **Features**:
-  - High-priority notifications with 🚨 emoji
-  - Vibration pattern: 200ms-100ms-200ms
-  - Toast messages for quick alerts
-  - Vibrate on detection: `termux-vibrate`
-- **BLE Scanning**: Requires location permission (Android requirement for BLE)
+### Termux (Android) ⚠️
+
+**IMPORTANT: Standard Termux CANNOT perform BLE scanning!**
+
+**Why it doesn't work:**
+- Android restricts BLE access to system-level apps only
+- Termux runs as a regular app (no system permissions)
+- BlueZ requires D-Bus system bus (unavailable in Termux without root)
+- The tool will show a clear error message if run on non-rooted Termux
+
+**Your options:**
+1. **Run on Desktop/Laptop** (Recommended)
+   - Use macOS, Linux, or Windows for full functionality
+   
+2. **Rooted Android + Kali NetHunter**
+   - Requires root access
+   - Install Kali NetHunter
+   - Set up BlueZ and D-Bus
+   - Then Termux can access BLE
+   
+3. **nRF Connect App**
+   - View BLE advertisements on Android
+   - Limited analysis compared to this tool
+   - Available on Google Play Store
+
+**If you have root + NetHunter:**
+```bash
+# Install dependencies
+pkg install python termux-api
+pip install bleak
+
+# Requires proper BlueZ/D-Bus setup in NetHunter
+```
 
 ### Windows
 - Requires Windows 10/11 with BLE support

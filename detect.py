@@ -721,6 +721,21 @@ def main():
         
         try:
             asyncio.run(run_timed())
+        except FileNotFoundError as e:
+            # Termux D-Bus error
+            if os.path.exists('/data/data/com.termux'):
+                print(f"\n{Colors.colorize('❌', Colors.RED)} Termux BLE Error: D-Bus not available")
+                print(f"{Colors.colorize('[!]', Colors.YELLOW)} Termux Limitations:")
+                print(f"    • BLE scanning requires root access on Android")
+                print(f"    • Termux cannot access Android Bluetooth without root")
+                print(f"    • This tool works on: macOS, Linux, Windows")
+                print(f"\n{Colors.colorize('[*]', Colors.CYAN)} Alternative for Android:")
+                print(f"    • Use a rooted Android device with Kali NetHunter")
+                print(f"    • Or run this tool on a laptop/desktop")
+                print(f"    • Or use nRF Connect app to view BLE advertisements")
+                sys.exit(1)
+            else:
+                raise
         except BleakError as e:
             if "turned off" in str(e).lower():
                 print(f"\n{Colors.colorize('❌', Colors.RED)} Bluetooth is turned off. Please enable Bluetooth and try again.")
@@ -734,6 +749,21 @@ def main():
         # Continuous monitoring (default behavior)
         try:
             asyncio.run(detector.run())
+        except FileNotFoundError as e:
+            # Termux D-Bus error
+            if os.path.exists('/data/data/com.termux'):
+                print(f"\n{Colors.colorize('❌', Colors.RED)} Termux BLE Error: D-Bus not available")
+                print(f"{Colors.colorize('[!]', Colors.YELLOW)} Termux Limitations:")
+                print(f"    • BLE scanning requires root access on Android")
+                print(f"    • Termux cannot access Android Bluetooth without root")
+                print(f"    • This tool works on: macOS, Linux, Windows")
+                print(f"\n{Colors.colorize('[*]', Colors.CYAN)} Alternative for Android:")
+                print(f"    • Use a rooted Android device with Kali NetHunter")
+                print(f"    • Or run this tool on a laptop/desktop")
+                print(f"    • Or use nRF Connect app to view BLE advertisements")
+                sys.exit(1)
+            else:
+                raise
         except BleakError as e:
             if "turned off" in str(e).lower():
                 print(f"\n{Colors.colorize('❌', Colors.RED)} Bluetooth is turned off. Please enable Bluetooth and try again.")
